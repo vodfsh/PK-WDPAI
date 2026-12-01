@@ -42,6 +42,13 @@ abstract class AppController
         return $values;
     }
 
+    protected function redirect(string $path): never
+    {
+        header('Location: '.$path);
+
+        exit;
+    }
+
     /**
      * @param array<string,mixed> $variables
      */

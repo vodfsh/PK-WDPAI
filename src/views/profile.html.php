@@ -6,7 +6,7 @@
 <section class="card profile-section">
   <h2 class="sr-only">Profile</h2>
   <img alt="profile picture" />
-  <span class="username"><?= $profileUser; ?></span>
+  <span class="username"><?= htmlspecialchars($profileUser); ?></span>
   <div class="grow"></div>
   <span>member since [date]</span>
 </section>

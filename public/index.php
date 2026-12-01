@@ -11,7 +11,10 @@ use App\Controllers\DefaultController;
 use App\Controllers\LeaderboardController;
 use App\Controllers\ProfileController;
 use App\Controllers\SettingsController;
+use App\Core\Env;
 use App\Core\Routing;
+
+Env::load(dirname(__DIR__).'/.env');
 
 $routing = new Routing();
 

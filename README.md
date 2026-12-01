@@ -12,7 +12,8 @@
 
 ```bash
 git clone https://github.com/vodfsh/PK-WDPAI.git
-cd PD-WDPAI
+cd PK-WDPAI
+cp .env.example .env
 docker compose up --build -d
 docker compose exec php composer install
 ```

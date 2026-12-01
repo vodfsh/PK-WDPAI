@@ -8,15 +8,28 @@ A small **PHP 8.3 MVC app** ("Play it by Eye") served by **Nginx** in **Docker C
 - Routes are registered in `public/index.php`. Start there for URL changes.
 - App flow: `public/index.php` → `App\Core\Routing` → controller (`src/controllers/`) → `AppController::render()` → view + `src/views/layout.html.php`.
 - **Views auto-load matching assets**: rendering `login` automatically includes `public/css/login.css` and `public/js/login.js` if they exist. You usually do **not** add `<link>`/`<script>` tags manually.
-- DB schema lives in `docker/db/init/*.sql` (runs only on a fresh DB volume).
+- DB schema lives in `docker/db/init/*.sql` (runs only when the DB container initializes).
+
+## Environment and database
+
+- Copy `.env.example` to `.env` before the first `docker compose up`. `.env` is gitignored.
+- Compose reads `.env` for service config. PHP reads the same file via `App\Core\Env::load()` in `public/index.php`; there are **no fallback defaults** in `docker-compose.yaml`.
+- DB access goes through `App\Core\Database::connection()` (shared PDO for PostgreSQL). Put queries in models under `src/models/` (`App\Models\...`) and use prepared statements.
+- DB config: `DB_HOST` and `DB_PORT` for the app; `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` are shared with the `db` service (`DB_HOST=db` inside Compose).
+- Sessions: use `App\Core\Session` (`start()`, `login()`, `userId()`). `GET /profile` requires a session.
 
 ## Layout
 
 ```
-public/index.php          front controller + route table
+public/index.php          front controller + route table; loads .env
 public/{css,js,assets}    static assets
+.env.example              committed env template (copy to .env)
 src/core/Routing.php      tiny router ({param} and {id:\d+} patterns)
+src/core/Env.php          .env loader
+src/core/Database.php     PDO PostgreSQL singleton
+src/core/Session.php      session helpers
 src/controllers/*.php     one controller per page; extend AppController
+src/models/*.php          data access (App\Models), e.g. User
 src/views/*.html.php      page templates (PHP short echo tags)
 src/views/layout.html.php shared shell (nav, theme, asset injection)
 src/utils.php             App\svg_icon() helper
@@ -26,9 +39,11 @@ docker/                   nginx, php, db images/config
 ## Commands
 
 ```bash
+cp .env.example .env                  # first run only
 docker compose up --build -d          # app: http://localhost:8080
 docker compose exec php composer install
 docker compose --profile dev up       # browser-sync on :3000 (optional)
+docker compose config                 # validate compose + .env
 
 vendor/bin/php-cs-fixer fix --dry-run --diff   # PHP style (requires PSR-12-ish)
 vendor/bin/phpstan analyze                     # level 6, src + public/index.php
@@ -40,9 +55,12 @@ Run these before finishing PHP/JS/CSS changes — CI (`.github/workflows/ci.yml`
 ## Conventions
 
 - Every PHP file starts with `declare(strict_types=1);`.
-- Namespaces are PSR-4: `App\Core\`, `App\Models\` (may not exist yet), `App\Controllers\`.
+- Namespaces are PSR-4: `App\Core\`, `App\Models\` (`src/models/`), `App\Controllers\`.
 - Controllers are `final class XController extends AppController`. Actions are `public function name(): void`.
 - Render with `$this->render('template', ['pageTitle' => '...', ...])`. Variables are extracted; `pageTitle` is suffixed with `- Play it by Eye`.
+- Read POST data with `$this->input('field')` / `$this->inputs([...])`; redirect with `$this->redirect('/path')` (never returns).
+- Form views receive `formError`, `activeTab`, and `values`; escape values with `htmlspecialchars()`. Error boxes use the tab visibility classes (`on-login`, `on-register`, `on-forgot`).
+- Hash passwords with `password_hash()`, verify with `password_verify()`, and manage auth state through `App\Core\Session`.
 - Views use PHP alternative syntax and short echo: `<?= $var; ?>`, `<?php foreach (...): ?>`. Escape user output with `htmlspecialchars()`.
 - Icons: `<?= svg_icon('name'); ?>` from `public/assets/icons/name.svg` (uses `currentColor`).
 - CSS: use existing custom properties (`--background`, `--primary`, `--card-background`, etc.) from `public/css/main.css`; they switch automatically via `:root[data-theme="dark"]`. Reuse utility classes (`.card`, `.btn`, `.btn-ghost`, `.btn-primary`, `.sr-only`, `.grow`, `.flex`) before adding new rules.
@@ -55,3 +73,7 @@ Run these before finishing PHP/JS/CSS changes — CI (`.github/workflows/ci.yml`
 - The router normalizes trailing slashes and casts digit-only params to `int`; controller method params receive them in order.
 - `AppController::render()` relies on `$_SERVER['DOCUMENT_ROOT']` to detect asset files — this works under Nginx but not necessarily when calling controllers from CLI.
 - Adding a page means: route in `public/index.php`, controller action, `src/views/<name>.html.php`, optionally `public/css/<name>.css` / `public/js/<name>.js`. Update nav links in `layout.html.php` manually.
+- `docker-compose.yaml` intentionally has no `:-default` fallbacks; every variable must be defined in `.env`.
+- DB init SQL only runs when the database container initializes. Recreate the `db` container after schema changes.
+- `DB_HOST=db` is the Compose service name; use `127.0.0.1` + `POSTGRES_PORT` only when running PHP outside Compose.
+- `GET /profile` redirects to `/login` without a session, and usernames from the DB must be escaped.
