@@ -63,16 +63,16 @@ abstract class AppController
 
         extract($variables, EXTR_SKIP);
 
-        $pageTitle = $pageTitle ?? '';
+        $pageTitle ??= '';
         $pageTitle .= ('' === $pageTitle ? '' : ' - ').'Play it by Eye';
 
         $cssPath = '/css/'.$template.'.css';
-        $extraCss = $extraCss ?? [];
+        $extraCss ??= [];
         if (is_file($_SERVER['DOCUMENT_ROOT'].$cssPath)) {
             $extraCss[] = $cssPath;
         }
         $jsPath = '/js/'.$template.'.js';
-        $extraJs = $extraJs ?? [];
+        $extraJs ??= [];
         if (is_file($_SERVER['DOCUMENT_ROOT'].$jsPath)) {
             $extraJs[] = $jsPath;
         }

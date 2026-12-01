@@ -32,5 +32,5 @@ $routeFound = $routing->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_U
 
 if (!$routeFound) {
     http_response_code(404);
-    new DefaultController()->notFound();
+    (new DefaultController())->notFound();
 }

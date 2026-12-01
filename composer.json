@@ -1,6 +1,9 @@
 {
   "name": "vodfsh/play-it-by-eye",
   "description": "App",
+  "require": {
+    "php": "^8.3"
+  },
   "autoload": {
     "psr-4": {
       "App\\Core\\": "src/core/",
