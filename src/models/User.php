@@ -11,5 +11,6 @@ final class User
         public readonly string $username,
         public readonly string $email,
         public readonly ?string $passwordHash,
+        public readonly \DateTimeImmutable $createdAt,
     ) {}
 }
