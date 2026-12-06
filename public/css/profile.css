@@ -130,8 +130,8 @@ main.app > section {
 /* Calendar heatmap */
 
 .calendar {
-  --calendar-cell: 0.9rem;
-  --calendar-gap: 0.2rem;
+  --calendar-cell: 14px;
+  --calendar-gap: 3px;
   padding-top: 0.5rem;
 }
 
@@ -232,8 +232,8 @@ main.app > section {
 }
 
 .calendar-legend .calendar-day {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: var(--calendar-cell);
+  height: var(--calendar-cell);
 }
 
 /* Pagination */
