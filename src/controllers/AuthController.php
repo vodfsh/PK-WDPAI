@@ -4,21 +4,39 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\RememberMe;
 use App\Core\Session;
-use App\Models\User;
+use App\Repositories\UserRepository;
 
 final class AuthController extends AppController
 {
+    public function __construct(
+        private readonly UserRepository $users = new UserRepository(),
+        private readonly RememberMe $remember = new RememberMe(),
+    ) {}
+
     public function login(): void
     {
         $formError = null;
 
         if ($this->isPost()) {
-            $user = User::findByLogin(trim($this->input('login')));
+            $user = $this->users->findByLogin(trim($this->input('login')));
 
-            if (null === $user || !password_verify($this->input('password'), $user->passwordHash)) {
+            if (
+                null === $user
+                || null === $user->passwordHash
+                || !password_verify($this->input('password'), $user->passwordHash)
+            ) {
                 $formError = 'Invalid login or password.';
             } else {
+                $this->users->touchLastLogin($user->id);
+
+                $this->remember->clear();
+
+                if ('on' === $this->input('remember-me')) {
+                    $this->remember->issue($user->id);
+                }
+
                 Session::login($user->id);
                 $this->redirect('/profile');
             }
@@ -46,14 +64,19 @@ final class AuthController extends AppController
                 $formError = 'Passwords do not match.';
             } elseif ('' === $username || '' === $email || '' === $password) {
                 $formError = 'Please fill in all fields.';
+            } elseif (1 !== preg_match('/^[A-Za-z0-9_.-]{3,32}$/', $username)) {
+                $formError = 'Username must be 3-32 characters using letters, digits, ".", "_" or "-".';
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $formError = 'Please enter a valid email address.';
-            } elseif (User::usernameExists($username)) {
+            } elseif ($this->users->usernameExists($username)) {
                 $formError = 'That username is already taken.';
-            } elseif (User::emailExists($email)) {
+            } elseif ($this->users->emailExists($email)) {
                 $formError = 'That email is already registered.';
             } else {
-                $user = User::create($username, $email, password_hash($password, PASSWORD_DEFAULT));
+                $user = $this->users->create($username, $email, password_hash($password, PASSWORD_DEFAULT));
+
+                $this->users->touchLastLogin($user->id);
+                $this->remember->clear();
 
                 Session::login($user->id);
                 $this->redirect('/profile');
@@ -66,5 +89,13 @@ final class AuthController extends AppController
             'formError' => $formError,
             'values' => $this->inputs(['login', 'email', 'password', 'confirm-password']),
         ]);
+    }
+
+    public function logout(): void
+    {
+        $this->remember->clear();
+        Session::logout();
+
+        $this->redirect('/');
     }
 }

@@ -14,7 +14,7 @@ A small **PHP 8.3 MVC app** ("Play it by Eye") served by **Nginx** in **Docker C
 
 - Copy `.env.example` to `.env` before the first `docker compose up`. `.env` is gitignored.
 - Compose reads `.env` for service config. PHP reads the same file via `App\Core\Env::load()` in `public/index.php`; there are **no fallback defaults** in `docker-compose.yaml`.
-- DB access goes through `App\Core\Database::connection()` (shared PDO for PostgreSQL). Put queries in models under `src/models/` (`App\Models\...`) and use prepared statements.
+- DB access goes through `App\Core\Database::connection()` (shared PDO for PostgreSQL). Keep entities/properties in `src/models/` (`App\Models\...`) and SQL in repositories under `src/repositories/` (`App\Repositories\...`); always use prepared statements.
 - DB config: `DB_HOST` and `DB_PORT` for the app; `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` are shared with the `db` service (`DB_HOST=db` inside Compose).
 - Sessions: use `App\Core\Session` (`start()`, `login()`, `userId()`). `GET /profile` requires a session.
 
@@ -29,7 +29,8 @@ src/core/Env.php          .env loader
 src/core/Database.php     PDO PostgreSQL singleton
 src/core/Session.php      session helpers
 src/controllers/*.php     one controller per page; extend AppController
-src/models/*.php          data access (App\Models), e.g. User
+src/models/*.php          entities/value objects (App\Models), e.g. User
+src/repositories/*.php    data access / queries (App\Repositories), e.g. UserRepository
 src/views/*.html.php      page templates (PHP short echo tags)
 src/views/layout.html.php shared shell (nav, theme, asset injection)
 src/utils.php             App\svg_icon() helper
@@ -55,7 +56,7 @@ Run these before finishing PHP/JS/CSS changes — CI (`.github/workflows/ci.yml`
 ## Conventions
 
 - Every PHP file starts with `declare(strict_types=1);`.
-- Namespaces are PSR-4: `App\Core\`, `App\Models\` (`src/models/`), `App\Controllers\`.
+- Namespaces are PSR-4: `App\Core\`, `App\Models\` (`src/models/`), `App\Repositories\` (`src/repositories/`), `App\Controllers\`.
 - Controllers are `final class XController extends AppController`. Actions are `public function name(): void`.
 - Render with `$this->render('template', ['pageTitle' => '...', ...])`. Variables are extracted; `pageTitle` is suffixed with `- Play it by Eye`.
 - Read POST data with `$this->input('field')` / `$this->inputs([...])`; redirect with `$this->redirect('/path')` (never returns).

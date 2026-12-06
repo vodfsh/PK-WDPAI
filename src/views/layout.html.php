@@ -6,6 +6,8 @@
  * @var string[] $extraJs
  */
 
+use App\Core\Session;
+
 use function App\svg_icon;
 
 $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
@@ -80,6 +82,11 @@ $isActive = static function (string $path) use ($currentPath): string {
           </my-toggle>
           <a href="/settings" class="btn btn-ghost"> <?= svg_icon('settings'); ?> </a>
           <a href="/profile" class="btn btn-ghost"> <?= svg_icon('user'); ?> </a>
+          <?php if (null !== Session::userId()) { ?>
+          <form action="/logout" method="POST">
+            <button type="submit" class="btn btn-ghost">Log out</button>
+          </form>
+          <?php } ?>
         </div>
       </nav>
     </header>

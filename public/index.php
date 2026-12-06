@@ -12,9 +12,12 @@ use App\Controllers\LeaderboardController;
 use App\Controllers\ProfileController;
 use App\Controllers\SettingsController;
 use App\Core\Env;
+use App\Core\RememberMe;
 use App\Core\Routing;
 
 Env::load(dirname(__DIR__).'/.env');
+
+(new RememberMe())->restore();
 
 $routing = new Routing();
 
@@ -25,6 +28,7 @@ $routing->get('/login', AuthController::class, 'login');
 $routing->post('/login', AuthController::class, 'login');
 $routing->get('/register', AuthController::class, 'register');
 $routing->post('/register', AuthController::class, 'register');
+$routing->post('/logout', AuthController::class, 'logout');
 $routing->get('/profile', ProfileController::class, 'index');
 $routing->get('/profile/{username}', ProfileController::class, 'show');
 

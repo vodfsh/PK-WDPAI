@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Session;
-use App\Models\User;
+use App\Repositories\UserRepository;
 
 final class ProfileController extends AppController
 {
+    public function __construct(
+        private readonly UserRepository $users = new UserRepository(),
+    ) {}
+
     public function index(): void
     {
         $userId = Session::userId();
@@ -17,7 +21,7 @@ final class ProfileController extends AppController
             $this->redirect('/login');
         }
 
-        $user = User::findById($userId);
+        $user = $this->users->findById($userId);
 
         if (null === $user) {
             $this->redirect('/login');
