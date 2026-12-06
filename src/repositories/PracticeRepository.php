@@ -90,7 +90,7 @@ final class PracticeRepository
      */
     public function dailyForUser(string $userId, int $days): array
     {
-        $since = (new \DateTimeImmutable('today'))->modify('-'.$days.' days')->format('Y-m-d');
+        $since = new \DateTimeImmutable('today')->modify('-'.$days.' days')->format('Y-m-d');
 
         $statement = Database::connection()->prepare(
             'SELECT day, sessions, practice_seconds, keys_pressed, top_npm, avg_accuracy

@@ -4,7 +4,7 @@
 
 | Warstwa        | Technologie    |
 | -------------- | -------------- |
-| Backend        | PHP 8.3        |
+| Backend        | PHP 8.4        |
 | Serwer HTTP    | Nginx          |
 | Konteneryzacja | Docker Compose |
 

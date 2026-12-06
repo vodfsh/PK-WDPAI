@@ -2,7 +2,12 @@
   "name": "vodfsh/play-it-by-eye",
   "description": "App",
   "require": {
-    "php": "^8.3"
+    "php": "^8.4"
+  },
+  "config": {
+    "platform": {
+      "php": "8.4.1"
+    }
   },
   "autoload": {
     "psr-4": {

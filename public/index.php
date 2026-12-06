@@ -17,7 +17,7 @@ use App\Core\Routing;
 
 Env::load(dirname(__DIR__).'/.env');
 
-(new RememberMe())->restore();
+new RememberMe()->restore();
 
 $routing = new Routing();
 
@@ -36,5 +36,5 @@ $routeFound = $routing->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_U
 
 if (!$routeFound) {
     http_response_code(404);
-    (new DefaultController())->notFound();
+    new DefaultController()->notFound();
 }

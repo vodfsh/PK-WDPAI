@@ -245,13 +245,13 @@ final class ProfileController extends AppController
         $currentMonth = null;
 
         foreach ($weeks as $weekDays) {
-            $monthKey = (new \DateTimeImmutable($weekDays[0]['date']))->format('Y-m');
+            $monthKey = new \DateTimeImmutable($weekDays[0]['date'])->format('Y-m');
 
             if ($monthKey === $currentMonth) {
                 ++$months[count($months) - 1]['span'];
             } else {
                 $months[] = [
-                    'label' => (new \DateTimeImmutable($weekDays[0]['date']))->format('M'),
+                    'label' => new \DateTimeImmutable($weekDays[0]['date'])->format('M'),
                     'span' => 1,
                 ];
                 $currentMonth = $monthKey;

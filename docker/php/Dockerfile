@@ -1,4 +1,4 @@
-FROM php:8.3.36-fpm-alpine
+FROM php:8.4.26-fpm-alpine
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

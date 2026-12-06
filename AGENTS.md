@@ -1,6 +1,6 @@
 # AGENTS.md
 
-A small **PHP 8.3 MVC app** ("Play it by Eye") served by **Nginx** in **Docker Compose**, with **PostgreSQL** and **vanilla JS web components**. No PHP framework, no JS bundler/build step.
+A small **PHP MVC app** ("Play it by Eye") served by **Nginx** in **Docker Compose**, with **PostgreSQL** and **vanilla JS web components**. No PHP framework, no JS bundler/build step.
 
 ## Read this first
 
@@ -78,4 +78,3 @@ Run these before finishing PHP/JS/CSS changes — CI (`.github/workflows/ci.yml`
 - DB init SQL only runs when the database container initializes. Recreate the `db` container after schema changes.
 - `DB_HOST=db` is the Compose service name; use `127.0.0.1` + `POSTGRES_PORT` only when running PHP outside Compose.
 - `GET /profile` redirects to `/login` without a session, and usernames from the DB must be escaped.
-- The runtime is PHP 8.3 (Docker image). `composer.json` pins `php: ^8.3`; php-cs-fixer's `@auto` uses that requirement, so keep them in sync or it may introduce PHP 8.4-only syntax.
